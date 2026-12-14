@@ -4,18 +4,25 @@ from collections import Counter
 
 from . import naive
 from .agenda import PairAgenda
-from .common import MergeStep, Pair, TrainingResult, Word, adjacent_pairs, check_record, initialize
+from .common import (
+    MergeStep,
+    Pair,
+    TrainingResult,
+    Word,
+    adjacent_pairs,
+    check_record,
+    initialize,
+)
 
 PairIndex = dict[Pair, set[int]]
 
 
 def build_index(words: list[Word]) -> PairIndex:
-    """TODO B1：返回 pair -> 包含该 pair 的 word_id 集合。
-
-    word_id 是 words 的下标。同一 word 中出现多次，只登记一次 ID。
-    可调用 adjacent_pairs；不得修改 words。
-    """
-    raise NotImplementedError("TODO B1: build_index")
+    index: PairIndex = {}
+    for word_id, word in enumerate(words):
+        for pair in adjacent_pairs(word.tokens):
+            index.setdefault(pair, set()).add(word_id)
+    return index
 
 
 def update_counts(
@@ -24,24 +31,32 @@ def update_counts(
     after: Counter[Pair],
     frequency: int,
 ) -> None:
-    """TODO B2：原地更新全局统计，反映一个 word 合并前后的变化。
-
-    before/after 是该 word 未乘 frequency 的局部计数。
-    其他 word 的贡献必须保留；删除归零项；不能留下负数或修改 before/after。
-    """
-    raise NotImplementedError("TODO B2: update_counts")
-
-
-def update_index(index: PairIndex, word_id: int, before: Counter[Pair], after: Counter[Pair]) -> None:
-    """TODO B3：原地更新该 word 的 pair 出现索引。
-
-    索引记录存在性，不是次数。仍然存在的 pair 保留 ID，消失的删除，新增的加入。
-    保留其他 word 的 ID；删除空集合。不能修改 before/after。
-    """
-    raise NotImplementedError("TODO B3: update_index")
+    for pair, cnt in before.items():
+        pair_counts[pair] -= cnt * frequency
+        if pair_counts[pair] == 0:
+            del pair_counts[pair]
+    for pair, cnt in after.items():
+        pair_counts[pair] += cnt * frequency
 
 
-def assert_consistent(words: list[Word], counts: Counter[Pair], index: PairIndex) -> None:
+def update_index(
+    index: PairIndex, word_id: int, before: Counter[Pair], after: Counter[Pair]
+) -> None:
+    for pair in before:
+        if pair not in after:
+            ids = index.get(pair)
+            if ids is not None:
+                ids.discard(word_id)
+                if not ids:
+                    del index[pair]
+    for pair in after:
+        if pair not in before:
+            index.setdefault(pair, set()).add(word_id)
+
+
+def assert_consistent(
+    words: list[Word], counts: Counter[Pair], index: PairIndex
+) -> None:
     """教师提供：调试模式下用 A1 全量重算，定位局部更新偏差。"""
     assert counts == naive.count_pairs(words), "B2: 局部更新与 A1 全量统计不一致"
     assert all(c > 0 for c in counts.values()), "B2: 全局计数中存在非正数"
@@ -52,7 +67,9 @@ def assert_consistent(words: list[Word], counts: Counter[Pair], index: PairIndex
         assert ids, "B3: 索引中存在空集合"
         for word_id in ids:
             assert 0 <= word_id < len(words), "B1/B3: word_id 越界"
-            assert pair in adjacent_pairs(words[word_id].tokens), "B3: 索引保留了过期 word_id"
+            assert pair in adjacent_pairs(
+                words[word_id].tokens
+            ), "B3: 索引保留了过期 word_id"
 
 
 def train(

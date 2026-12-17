@@ -56,6 +56,44 @@ M4/M5 的上述命令只验证代码；正式提交还需加 `--submission` 检�
 
 `python -m lab_tools.submit` 会先验收再打包。不要直接运行全仓库 pytest 作为阶段验收，原测试还包含课程未要求的速度门槛与平台相关测试。
 
+## 本次作业新增/修改的文件
+
+按阶段（M1–M5）分组列出：
+
+### M1 文本变成 token
+
+- `tokenizer_lab_code/naive.py`：A1–A4（朴素 BPE 训练）
+- `tokenizer_lab_code/tokenizer.py`：C1–C2（编码/解码）
+- `tokenizer_lab_code/incremental.py`：选做 B1–B3（增量 BPE）
+- `compress.py`：选做跨语料压缩率分析
+- `inspect_tokenizer.py`：选做最长普通 token 检查
+- `seq_pre.py`：选做大文件分块预分词（避免 OOM）
+
+### M2 token 变成预测
+
+- `transformer_lab_code/layers.py`：T1–T6（Linear/Embedding/RMSNorm/SiLU/SwiGLU/softmax）
+- `transformer_lab_code/attention.py`：T7–T9（缩放点积注意力/RoPE/因果 mask）
+- `transformer_lab_code/model.py`：T10–T11（TransformerBlock/TransformerLM）
+
+### M3 让参数学习
+
+- `training_lab_code/losses.py`：O1（交叉熵）
+- `training_lab_code/optimizer.py`：O2–O5（AdamW/余弦调度/梯度裁剪）
+
+### M4 训练并生成
+
+- `training_lab_code/data.py`：S1（get_batch）
+- `training_lab_code/student.py`：S2–S3（train_step/加权验证损失）
+- `generation_lab_code/sampling.py`：G1–G3（自回归采样）
+
+### M5 优化与研究
+
+- `configs/m5_lr_0.003.json`、`configs/m5_no_warmup.json`、`configs/m5_warmup_300.json`：候选配置（学习率调优 + warmup 调优）
+
+### 报告
+
+- `report.md`：本实验报告
+
 ## 来源
 
 基于 Stanford CS336 的 [assignment1-basics](https://github.com/stanford-cs336/assignment1-basics)。原始许可证保留于 [LICENSE](LICENSE)。课程版增加中文引导、填空框架和分阶段验收，保留核心算法的学习任务。
